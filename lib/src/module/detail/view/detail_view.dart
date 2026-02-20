@@ -46,12 +46,24 @@ class DetailView extends StatelessWidget {
                   ),
                   DetailRowData(
                     name: AppString.category,
-                    value: 'IT Equipment',
+                    value: '${assets.category?.name ?? ''}',
                   ),
-                  DetailRowData(name: AppString.reference, value: 'PO-827726'),
-                  DetailRowData(name: AppString.serialNumber, value: ''),
-                  DetailRowData(name: AppString.department, value: ''),
-                  DetailRowData(name: AppString.secondHand, value: ''),
+                  DetailRowData(
+                    name: AppString.reference,
+                    value: '${assets.reference ?? ''}',
+                  ),
+                  DetailRowData(
+                    name: AppString.serialNumber,
+                    value: '${assets.serialNumber ?? ''}',
+                  ),
+                  DetailRowData(
+                    name: AppString.department,
+                    value: '${assets.department?.name ?? ''}',
+                  ),
+                  DetailRowData(
+                    name: AppString.secondHand,
+                    value: assets.isSecondHand ? 'Yes' : 'No',
+                  ),
                   DetailRowData(name: AppString.assetDetail, value: ''),
                 ],
               ),
@@ -60,11 +72,23 @@ class DetailView extends StatelessWidget {
                 title: AppString.financialDetails,
                 icon: 'assets/icons/detail (7).png',
                 rows: [
-                  DetailRowData(name: AppString.quantity, value: ''),
-                  DetailRowData(name: AppString.unitPrice, value: ''),
-                  DetailRowData(name: AppString.totalPriceUsd, value: ''),
+                  DetailRowData(
+                    name: AppString.quantity,
+                    value: '${assets.quantity ?? 0}',
+                  ),
+                  DetailRowData(
+                    name: AppString.unitPrice,
+                    value: '${assets.unitPriceUsd ?? 0} USD',
+                  ),
+                  DetailRowData(
+                    name: AppString.totalPriceUsd,
+                    value: '${assets.quantity * assets.unitPriceUsd} USD',
+                  ),
                   DetailRowData(name: AppString.totalPriceKhr, value: ''),
-                  DetailRowData(name: AppString.fundSource, value: ''),
+                  DetailRowData(
+                    name: AppString.fundSource,
+                    value: '${assets.fundSource ?? ''}',
+                  ),
                 ],
               ),
               SizedBox(height: 16.h),
@@ -72,10 +96,22 @@ class DetailView extends StatelessWidget {
                 title: AppString.depreciation,
                 icon: 'assets/icons/detail (2).png',
                 rows: [
-                  DetailRowData(name: AppString.rate, value: ''),
-                  DetailRowData(name: AppString.date, value: ''),
-                  DetailRowData(name: AppString.lifeTime, value: ''),
-                  DetailRowData(name: AppString.salvageValue, value: ''),
+                  DetailRowData(
+                    name: AppString.rate,
+                    value: '${assets.depreciationRatePercent}%',
+                  ),
+                  DetailRowData(
+                    name: AppString.date,
+                    value: '${assets.depreciationDate}}',
+                  ),
+                  DetailRowData(
+                    name: AppString.lifeTime,
+                    value: '${assets.usefulLifeYears} years',
+                  ),
+                  DetailRowData(
+                    name: AppString.salvageValue,
+                    value: '${assets.salvageValueUsd} USD',
+                  ),
                 ],
               ),
               SizedBox(height: 16.h),
@@ -83,9 +119,19 @@ class DetailView extends StatelessWidget {
                 title: AppString.datesAndWarranty,
                 icon: 'assets/icons/detail (4).png',
                 rows: [
-                  DetailRowData(name: AppString.purchaseDate, value: ''),
-                  DetailRowData(name: AppString.warrantyPeriod, value: ''),
-                  DetailRowData(name: AppString.warrantyExpiry, value: ''),
+                  DetailRowData(
+                    name: AppString.purchaseDate,
+                    value: '${assets.purchaseDate}',
+                  ),
+                  DetailRowData(
+                    name: AppString.warrantyPeriod,
+                    value: '${assets.warrantyMonths} months',
+                  ),
+                  DetailRowData(
+                    name: AppString.warrantyExpiry,
+                    value:
+                        '${assets.purchaseDate != null && assets.warrantyMonths != null ? DateTime.parse(assets.purchaseDate!).add(Duration(days: assets.warrantyMonths! * 30)) : ''}',
+                  ),
                 ],
               ),
               SizedBox(height: 16.h),
@@ -93,9 +139,18 @@ class DetailView extends StatelessWidget {
                 title: AppString.vendorApprove,
                 icon: 'assets/icons/detail (5).png',
                 rows: [
-                  DetailRowData(name: AppString.vendor, value: ''),
-                  DetailRowData(name: AppString.approvedBy, value: ''),
-                  DetailRowData(name: AppString.approvalNote, value: ''),
+                  DetailRowData(
+                    name: AppString.vendor,
+                    value: '${assets.vendor?.name ?? ''}',
+                  ),
+                  DetailRowData(
+                    name: AppString.approvedBy,
+                    value: '${assets.approvedByName ?? ''}',
+                  ),
+                  DetailRowData(
+                    name: AppString.approvalNote,
+                    value: '${assets.approvalNote ?? ''}',
+                  ),
                 ],
               ),
               SizedBox(height: 16.h),
@@ -109,7 +164,8 @@ class DetailView extends StatelessWidget {
                     child: CustomButton(
                       label: AppString.editAsset,
                       icon: 'assets/icons/edit.png',
-                      onTap: () => Get.toNamed(AppRoute.update),
+                      onTap: () =>
+                          Get.toNamed(AppRoute.update, arguments: assets),
                     ),
                   ),
                   SizedBox(width: 16.w),

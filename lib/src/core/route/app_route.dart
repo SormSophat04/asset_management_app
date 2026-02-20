@@ -6,6 +6,7 @@ class AppRoute {
 
   static const String dashboard = '/dashboard';
   static const String detail = '/detail';
+  static const String add = '/add';
   static const String transfer = '/transfer';
   static const String update = '/update';
 

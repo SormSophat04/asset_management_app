@@ -2,12 +2,19 @@ import 'package:asset/src/core/constant/app_color.dart';
 import 'package:asset/src/core/constant/app_status.dart';
 import 'package:asset/src/core/constant/app_string.dart';
 import 'package:asset/src/core/constant/app_text_style.dart';
+import 'package:asset/src/module/movement/controller/movement_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomCardMovement extends StatelessWidget {
-  final MovementStatus status;
-  const CustomCardMovement({super.key, required this.status});
+  const CustomCardMovement({
+    super.key,
+    required this.controller,
+    required this.index,
+  });
+
+  final MovementController controller;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +48,13 @@ class CustomCardMovement extends StatelessWidget {
             width: 48.w,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10.r),
-              color: status.color.withAlpha(20),
+              color: controller.selectedTab.color.withAlpha(20),
             ),
             child: Padding(
               padding: EdgeInsets.all(8.0.r),
               child: Image.asset(
                 'assets/images/image.png',
-                color: status.color,
+                color: controller.selectedTab.color,
               ),
             ),
           ),
@@ -58,13 +65,13 @@ class CustomCardMovement extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'MacBook Pro 16" M3 Max',
+                  '${controller.movements[index].asset?.nameEn}',
                   style: AppTextStyle.bodyMedium,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  'IT Equipment',
+                  '${controller.movements[index].asset?.category?.name}',
                   style: AppTextStyle.bodyCardGrey,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -76,14 +83,14 @@ class CustomCardMovement extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12.r),
-              color: status.color.withAlpha(20),
+              color: controller.selectedTab.color.withAlpha(20),
             ),
             child: Center(
               child: Text(
-                status.label,
+                controller.selectedTab.label,
                 style: TextStyle(
                   fontSize: 12.sp,
-                  color: status.color,
+                  color: controller.selectedTab.color,
                   fontFamily: 'Arimo',
                   fontWeight: FontWeight.w500,
                 ),
@@ -119,7 +126,7 @@ class CustomCardMovement extends StatelessWidget {
                   children: [
                     Text(AppString.from, style: AppTextStyle.bodySmall),
                     Text(
-                      'Building A, 3rd Floor, Phnom Penh',
+                      controller.movements[index].fromLocation?.name ?? '-',
                       style: AppTextStyle.bodyMedium,
                     ),
                   ],
@@ -145,7 +152,7 @@ class CustomCardMovement extends StatelessWidget {
                   children: [
                     Text(AppString.to, style: AppTextStyle.bodySmall),
                     Text(
-                      'Building A, 3rd Floor, Phnom Penh',
+                      controller.movements[index].toLocation?.name ?? '-',
                       style: AppTextStyle.bodyMedium,
                     ),
                   ],
@@ -158,19 +165,25 @@ class CustomCardMovement extends StatelessWidget {
             spacing: 10.w,
             runSpacing: 4.h,
             children: [
-              Text('By Ronaldo', style: AppTextStyle.bodyCardGrey),
-              if (status == MovementStatus.rejected ||
-                  status == MovementStatus.completed)
-                Text('By Ronaldo', style: AppTextStyle.bodyCardGrey),
+              Text(
+                controller.movements[index].requestedByUser?.fullName ?? '-',
+                style: AppTextStyle.bodyCardGrey,
+              ),
+              if (controller.selectedTab == MovementStatus.rejected ||
+                  controller.selectedTab == MovementStatus.completed)
+                Text(
+                  'By ${controller.movements[index].reviewedByUser?.fullName ?? '-'}',
+                  style: AppTextStyle.bodyCardGrey,
+                ),
             ],
           ),
           SizedBox(height: 10.h),
-          if (status == MovementStatus.rejected)
+          if (controller.selectedTab == MovementStatus.rejected)
             _buildMsg(
               icon: 'assets/icons/cancel.png',
               label: 'Rejected by Emma Wilson',
             ),
-          if (status == MovementStatus.completed)
+          if (controller.selectedTab == MovementStatus.completed)
             _buildMsg(
               icon: 'assets/icons/check.png',
               label: 'Approved by Emma Wilson',
@@ -183,7 +196,7 @@ class CustomCardMovement extends StatelessWidget {
   Widget _buildMsg({required String icon, required String label}) {
     return Row(
       children: [
-        Image.asset(icon, width: 15.w, color: status.color),
+        Image.asset(icon, width: 15.w, color: controller.selectedTab.color),
         SizedBox(width: 8.w),
         Expanded(
           child: Text(
@@ -191,7 +204,7 @@ class CustomCardMovement extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: status.color,
+              color: controller.selectedTab.color,
               fontSize: 14.sp,
               fontWeight: FontWeight.w400,
               fontFamily: 'Arimo',

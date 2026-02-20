@@ -31,7 +31,6 @@ class AssetModel {
     this.purchaseDate,
     this.warrantyMonths,
     this.vendorId,
-    this.vendorName,
     this.approvedByName,
     this.approvalNote,
     this.qrCode,
@@ -71,7 +70,6 @@ class AssetModel {
   final DateTime? purchaseDate;
   final int? warrantyMonths;
   final String? vendorId;
-  final String? vendorName;
   final String? approvedByName;
   final String? approvalNote;
   final String? qrCode;
@@ -121,7 +119,6 @@ class AssetModel {
       purchaseDate: ModelParsers.nullableDateTime(json['purchase_date']),
       warrantyMonths: ModelParsers.nullableInt(json['warranty_months']),
       vendorId: ModelParsers.nullableString(json['vendor_id']),
-      vendorName: ModelParsers.nullableString(json['vendor_name']),
       approvedByName: ModelParsers.nullableString(json['approved_by_name']),
       approvalNote: ModelParsers.nullableString(json['approval_note']),
       qrCode: ModelParsers.nullableString(json['qr_code']),
@@ -174,7 +171,6 @@ class AssetModel {
       'warranty_months': warrantyMonths,
       'vendor_id': vendorId,
       'vendor': vendor?.toJson(),
-      'vendor_name': vendorName,
       'approved_by_name': approvedByName,
       'approval_note': approvalNote,
       'qr_code': qrCode,

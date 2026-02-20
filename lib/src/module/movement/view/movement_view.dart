@@ -41,14 +41,14 @@ class MovementView extends StatelessWidget {
           ),
         ),
         body: ListView.builder(
-          itemCount: 5,
+          itemCount: controller.movements.length,
           physics: BouncingScrollPhysics(),
           itemBuilder: (context, index) => GestureDetector(
             onTap: () => Get.toNamed(
               AppRoute.movementDetail,
-              arguments: controller.selectedTab,
+              arguments: controller.movements[index],
             ),
-            child: CustomCardMovement(status: controller.selectedTab),
+            child: CustomCardMovement(controller: controller, index: index),
           ),
         ),
       ),

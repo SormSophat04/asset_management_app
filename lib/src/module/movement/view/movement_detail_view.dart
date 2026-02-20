@@ -5,33 +5,28 @@ import 'package:asset/src/core/constant/app_text_style.dart';
 import 'package:asset/src/core/widgets/custom_app_bar.dart';
 import 'package:asset/src/core/widgets/custom_button.dart';
 import 'package:asset/src/core/widgets/custom_button_outline.dart';
-import 'package:asset/src/module/movement/controller/movement_controller.dart';
+import 'package:asset/src/core/widgets/custom_reason_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class MovementDetailView extends StatelessWidget {
-  const MovementDetailView({super.key});
+  final args = Get.arguments;
+  MovementDetailView({super.key});
 
   MovementStatus get movementStatus {
-    final dynamic args = Get.arguments;
-    return args is MovementStatus ? args : MovementStatus.pending;
+    return args is MovementStatus ? args : 'pending';
   }
 
-  bool get _showActionButtons => movementStatus == MovementStatus.pending;
+  bool get _showActionButtons => args.status == 'pending';
 
   @override
   Widget build(BuildContext context) {
-    final MovementController controller = Get.find<MovementController>();
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(90.h),
-        child: CustomAppBar(
-          title: AppString.computer,
-          status: movementStatus.label,
-        ),
+        child: CustomAppBar(title: AppString.computer, status: args.status),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
@@ -41,7 +36,7 @@ class MovementDetailView extends StatelessWidget {
             SizedBox(height: 16.h),
             _buildBody(),
             SizedBox(height: 16.h),
-            if (movementStatus == MovementStatus.rejected) _buildReason(),
+            if (args.status == 'rejected') _buildReason(),
           ],
         ),
       ),
@@ -54,7 +49,7 @@ class MovementDetailView extends StatelessWidget {
                     child: CustomButtonOutline(
                       label: 'Reject',
                       icon: '',
-                      onTap: controller.reasonDialog,
+                      onTap: () => Get.dialog(const CustomReasonDialog()),
                     ),
                   ),
                   SizedBox(width: 16.w),
@@ -91,7 +86,7 @@ class MovementDetailView extends StatelessWidget {
           ),
           SizedBox(height: 10.h),
           Text(
-            'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+            '${args.rejectionReason ?? 'No reason provided.'}',
             style: AppTextStyle.bodySmall,
           ),
         ],
@@ -151,13 +146,13 @@ class MovementDetailView extends StatelessWidget {
           _buildLocationBlock(
             iconColor: AppColor.primary,
             label: AppString.from,
-            value: 'Building A, 3rd Floor, Phnom Penh',
+            value: '${args.fromLocation?.name ?? '-'}',
           ),
           SizedBox(height: 10.h),
           _buildLocationBlock(
             iconColor: Colors.green,
             label: AppString.to,
-            value: 'Building A, 3rd Floor, Phnom Penh',
+            value: '${args.toLocation?.name ?? '-'}',
           ),
           SizedBox(height: 10.h),
           Wrap(
@@ -165,18 +160,17 @@ class MovementDetailView extends StatelessWidget {
             runSpacing: 4.h,
             children: [
               Text('By Ronaldo', style: AppTextStyle.bodyCardGrey),
-              if (movementStatus == MovementStatus.rejected ||
-                  movementStatus == MovementStatus.completed)
+              if (args.status == 'rejected' || args.status == 'completed')
                 Text('By Ronaldo', style: AppTextStyle.bodyCardGrey),
             ],
           ),
           SizedBox(height: 10.h),
-          if (movementStatus == MovementStatus.rejected)
+          if (args.status == 'rejected')
             _buildMsg(
               icon: 'assets/icons/cancel.png',
               label: 'Rejected by Emma Wilson',
             ),
-          if (movementStatus == MovementStatus.completed)
+          if (args.status == 'completed')
             _buildMsg(
               icon: 'assets/icons/check.png',
               label: 'Approved by Emma Wilson',
@@ -216,7 +210,13 @@ class MovementDetailView extends StatelessWidget {
   Widget _buildMsg({required String icon, required String label}) {
     return Row(
       children: [
-        Image.asset(icon, width: 15.w, color: movementStatus.color),
+        Image.asset(
+          icon,
+          width: 15.w,
+          color: args.status == 'rejected'
+              ? const Color(0xFFC10007)
+              : Colors.green,
+        ),
         SizedBox(width: 8.w),
         Expanded(
           child: Text(
@@ -224,7 +224,9 @@ class MovementDetailView extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: movementStatus.color,
+              color: args.status == 'rejected'
+                  ? const Color(0xFFC10007)
+                  : Colors.green,
               fontSize: 14.sp,
               fontWeight: FontWeight.w400,
               fontFamily: 'Arimo',

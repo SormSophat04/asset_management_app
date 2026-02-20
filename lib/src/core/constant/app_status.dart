@@ -7,23 +7,38 @@ extension AssetStatusX on AssetStatus {
   String get label {
     switch (this) {
       case AssetStatus.underMaintenance:
-        return 'Under Maintenance';
+        return 'Maintenance';
       case AssetStatus.underRepair:
         return 'Under Repair';
       case AssetStatus.repair:
-        return 'repair';
+        return 'Repair';
       case AssetStatus.pending:
         return 'Pending';
     }
   }
 
   static AssetStatus? fromLabel(String value) {
+    final String normalized = value.trim().toLowerCase();
     for (final status in AssetStatus.values) {
-      if (status.label == value) {
+      if (status.label.toLowerCase() == normalized) {
         return status;
       }
     }
     return null;
+  }
+
+  static AssetStatus? fromName(String value) {
+    final String normalized = value.trim().toLowerCase();
+    for (final status in AssetStatus.values) {
+      if (status.name.toLowerCase() == normalized) {
+        return status;
+      }
+    }
+    return null;
+  }
+
+  static AssetStatus? fromValue(String value) {
+    return fromName(value) ?? fromLabel(value);
   }
 
   Color get color {

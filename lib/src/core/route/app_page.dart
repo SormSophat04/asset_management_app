@@ -9,7 +9,7 @@ import 'package:asset/src/module/scan/view/scan_view.dart';
 import 'package:asset/src/module/setting/view/setting_view.dart';
 import 'package:asset/src/module/splash/view/splash_view.dart';
 import 'package:asset/src/module/transfer/view/transfer_view.dart';
-import 'package:asset/src/module/update_assets/view/update_asset_view.dart';
+import 'package:asset/src/module/asset_form/view/asset_form_view.dart';
 import 'package:get/get.dart';
 
 abstract class AppPages {
@@ -27,8 +27,9 @@ abstract class AppPages {
 
     // Detail screens from dashboard
     GetPage(name: AppRoute.detail, page: () => DetailView()),
+    GetPage(name: AppRoute.add, page: () => const AssetFormView()),
     GetPage(name: AppRoute.transfer, page: () => const TransferView()),
-    GetPage(name: AppRoute.update, page: () => const UpdateAssetView()),
+    GetPage(name: AppRoute.update, page: () => const AssetFormView()),
 
     // Detail screen from movement
     GetPage(name: AppRoute.movementDetail, page: () => MovementDetailView()),

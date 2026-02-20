@@ -91,14 +91,15 @@ class CustomCardAssetDetail extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(name, style: AppTextStyle.bodyCardGrey),
-        Container(
-          width: 180.w,
-          child: Text(
-            value,
-            style: AppTextStyle.bodyMedium,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
+        Expanded(
+          child: SizedBox(
+            child: Text(
+              value,
+              style: AppTextStyle.bodyMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+            ),
           ),
         ),
       ],

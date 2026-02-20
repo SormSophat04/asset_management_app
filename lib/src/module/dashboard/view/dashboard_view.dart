@@ -28,7 +28,10 @@ class DashboardView extends StatelessWidget {
                 children: [
                   _buildHeader(),
                   SizedBox(height: 16.h),
-                  _buildSearch(hintText: AppString.search),
+                  _buildSearch(
+                    controller: controller,
+                    hintText: AppString.search,
+                  ),
                   SizedBox(height: 16.h),
                   _buildFilterLayout(controller),
                 ],
@@ -55,6 +58,8 @@ class DashboardView extends StatelessWidget {
   }
 
   Widget _buildCard(AssetModel asset, DashboardController controller) {
+    final AssetStatus? assetStatus = AssetStatusX.fromValue(asset.status);
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       padding: EdgeInsets.all(16.r),
@@ -89,7 +94,7 @@ class DashboardView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
+                    SizedBox(
                       width: 90.w,
                       child: Text(
                         '${AppString.id}${asset.id}',
@@ -105,15 +110,15 @@ class DashboardView extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14.r),
-                        color: AssetStatusX.fromLabel(
-                          asset.status,
-                        )?.color.withValues(alpha: 0.1),
+                        color: (assetStatus?.color ?? AppColor.grey).withValues(
+                          alpha: 0.1,
+                        ),
                       ),
                       child: Text(
-                        AssetStatusX.fromLabel(asset.status)?.label ?? '',
+                        assetStatus?.label ?? asset.status,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AssetStatusX.fromLabel(asset.status)?.color,
+                          color: assetStatus?.color ?? AppColor.grey,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w400,
                           fontFamily: 'Arimo',
@@ -168,20 +173,26 @@ class DashboardView extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        Container(
-          width: 40.w,
-          height: 40.h,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.r),
-            color: AppColor.primary,
+        GestureDetector(
+          onTap: () => Get.toNamed(AppRoute.add),
+          child: Container(
+            width: 40.w,
+            height: 40.h,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10.r),
+              color: AppColor.primary,
+            ),
+            child: Icon(Icons.add, color: Colors.white),
           ),
-          child: Icon(Icons.add, color: Colors.white),
         ),
       ],
     );
   }
 
-  Widget _buildSearch({String? hintText}) {
+  Widget _buildSearch({
+    required DashboardController controller,
+    String? hintText,
+  }) {
     return Container(
       height: 40.h,
       decoration: BoxDecoration(
@@ -200,6 +211,9 @@ class DashboardView extends StatelessWidget {
           SizedBox(width: 12.w),
           Expanded(
             child: TextField(
+              controller: controller.searchController,
+              onChanged: controller.updateSearch,
+              cursorColor: AppColor.primary,
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: TextStyle(

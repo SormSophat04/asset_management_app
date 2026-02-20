@@ -65,7 +65,10 @@ class AppString {
   static const save = 'Save';
 
   // Edit assets
+  static const addAsset = 'Add Asset';
   static const updateAsset = 'Update Assets';
+  static const add = 'Add';
+  static const update = 'Update';
   static const edit = 'Edit';
   static const basicInformationLabel = 'Basic Information';
   static const assetNameEnglish = 'Asset Name (English)';

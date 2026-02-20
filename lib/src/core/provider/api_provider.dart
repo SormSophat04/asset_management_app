@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:asset/src/core/api/api_endpoint.dart';
 import 'package:dio/dio.dart';
 
@@ -98,9 +100,42 @@ class ErrorInterceptor extends Interceptor {
 
   ErrorInterceptor(this.dio);
 
+  String? _responseMessage(dynamic data) {
+    final Map<String, dynamic>? mapData = _asStringKeyMap(data);
+    if (mapData != null) {
+      final dynamic message = mapData['message'] ?? mapData['error'];
+      if (message != null) {
+        final String text = message.toString().trim();
+        if (text.isNotEmpty) {
+          return text;
+        }
+      }
+    }
+    if (data is String) {
+      final String text = data.trim();
+      if (text.isNotEmpty) {
+        return text;
+      }
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _asStringKeyMap(dynamic value) {
+    if (value is! Map) {
+      return null;
+    }
+    final Map<String, dynamic> normalized = <String, dynamic>{};
+    value.forEach((dynamic key, dynamic val) {
+      if (key != null) {
+        normalized[key.toString()] = val;
+      }
+    });
+    return normalized;
+  }
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    print("err.response ${err}");
+    log('err.response $err', name: 'ApiProvider');
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
         throw ConnectionTimeOutException(err.requestOptions);
@@ -109,17 +144,38 @@ class ErrorInterceptor extends Interceptor {
       case DioExceptionType.receiveTimeout:
         throw ReceiveTimeOutException(err.requestOptions);
       case DioExceptionType.badResponse:
+        final String? messageErr = _responseMessage(err.response?.data);
         switch (err.response?.statusCode) {
           case 400:
-            throw BadRequestException(err.requestOptions);
+            throw BadRequestException(
+              err.requestOptions,
+              messageErr: messageErr,
+              response: err.response,
+            );
           case 401:
-            throw UnauthorizedException(err.requestOptions);
+            throw UnauthorizedException(
+              err.requestOptions,
+              messageErr: messageErr,
+              response: err.response,
+            );
           case 404:
-            throw NotFoundException(err.requestOptions);
+            throw NotFoundException(
+              err.requestOptions,
+              messageErr: messageErr,
+              response: err.response,
+            );
           case 409:
-            throw ConflictException(err.requestOptions);
+            throw ConflictException(
+              err.requestOptions,
+              messageErr: messageErr,
+              response: err.response,
+            );
           case 500:
-            throw InternalServerErrorException(err.requestOptions);
+            throw InternalServerErrorException(
+              err.requestOptions,
+              messageErr: messageErr,
+              response: err.response,
+            );
         }
         break;
       case DioExceptionType.cancel:
@@ -167,17 +223,22 @@ class ReceiveTimeOutException extends DioException {
 //**********-----STATUS CODE ERROR HANDLERS--------**********
 
 class BadRequestException extends DioException {
-  BadRequestException(RequestOptions r) : super(requestOptions: r);
+  BadRequestException(RequestOptions r, {this.messageErr, super.response})
+    : super(requestOptions: r);
+  final String? messageErr;
 
   @override
   String toString() {
-    return 'Invalid request';
+    return messageErr ?? 'Invalid request';
   }
 }
 
 class InternalServerErrorException extends DioException {
-  InternalServerErrorException(RequestOptions r, {this.messageErr})
-    : super(requestOptions: r);
+  InternalServerErrorException(
+    RequestOptions r, {
+    this.messageErr,
+    super.response,
+  }) : super(requestOptions: r);
   final String? messageErr;
 
   @override
@@ -188,16 +249,18 @@ class InternalServerErrorException extends DioException {
 }
 
 class ConflictException extends DioException {
-  ConflictException(RequestOptions r) : super(requestOptions: r);
+  ConflictException(RequestOptions r, {this.messageErr, super.response})
+    : super(requestOptions: r);
+  final String? messageErr;
 
   @override
   String toString() {
-    return 'Conflict occurred';
+    return messageErr ?? 'Conflict occurred';
   }
 }
 
 class UnauthorizedException extends DioException {
-  UnauthorizedException(RequestOptions r, {this.messageErr})
+  UnauthorizedException(RequestOptions r, {this.messageErr, super.response})
     : super(requestOptions: r);
   final String? messageErr;
 
@@ -208,11 +271,13 @@ class UnauthorizedException extends DioException {
 }
 
 class NotFoundException extends DioException {
-  NotFoundException(RequestOptions r) : super(requestOptions: r);
+  NotFoundException(RequestOptions r, {this.messageErr, super.response})
+    : super(requestOptions: r);
+  final String? messageErr;
 
   @override
   String toString() {
-    return 'The requested information could not be found';
+    return messageErr ?? 'The requested information could not be found';
   }
 }
 
