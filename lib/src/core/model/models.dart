@@ -1,0 +1,12 @@
+export 'asset_assignment_model.dart';
+export 'asset_model.dart';
+export 'asset_movement_model.dart';
+export 'category_model.dart';
+export 'department_model.dart';
+export 'location_model.dart';
+export 'maintenance_record_model.dart';
+export 'model_parsers.dart';
+export 'notification_model.dart';
+export 'user_model.dart';
+export 'user_setting_model.dart';
+export 'vendor_model.dart';
